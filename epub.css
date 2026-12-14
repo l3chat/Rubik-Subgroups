@@ -1,0 +1,27 @@
+/* Let the reader choose the body font, size and background. */
+body { margin: 0 4%; line-height: 1.45; }
+body#cover, #cover-image { margin: 0; padding: 0; text-align: center; }
+h1, h2, th { font-family: sans-serif; text-align: left; }
+h1, h2 { line-height: 1.24; page-break-after: avoid; }
+h1 { font-size: 1.48em; border-bottom: .12em solid #198579; padding-bottom: .35em; }
+h2 { font-size: 1.18em; margin: 1.3em 0 .45em; }
+p { margin: .65em 0; text-align: left; }
+ol, ul { padding-left: 1.6em; }
+li { margin-bottom: .4em; }
+nav ol { list-style-type: none; padding-left: 0; }
+nav ol ol { font-size: .94em; padding-left: 1em; }
+nav a { text-decoration: none; }
+nav > ol > li { margin: .9em 0; }
+nav > ol > li > a { font-weight: bold; }
+img { display: block; width: 100%; max-width: 35em; height: auto; margin: 1em auto; page-break-inside: avoid; }
+pre, code { font-family: monospace; overflow-wrap: anywhere; word-wrap: break-word; }
+pre { white-space: pre-wrap; font-size: .88em; line-height: 1.48; padding: .65em;
+      border-left: .22em solid #198579; background-color: rgba(26,146,128,.09);
+      margin: .8em 0; page-break-inside: avoid; }
+pre code { white-space: pre-wrap; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: .88em; line-height: 1.3; }
+tr { page-break-inside: avoid; }
+th, td { padding: .38em .3em; vertical-align: top; overflow-wrap: anywhere; hyphens: auto; }
+th { border-bottom: .15em solid #198579; font-weight: bold; }
+td { border-bottom: 1px solid #87aca6; }
+tr:nth-child(even) td { background: rgba(26,146,128,.08); }

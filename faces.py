@@ -1,4 +1,4 @@
-"""Read a physical cube, faces U R F D L B. See README.md."""
+"""Read a physical cube, faces U R F D L B. See book.md, section 8."""
 from solver import C,E,solve
 from collections import Counter
 corners=['U9 R1 F3','U7 F1 L3','U1 L1 B3','U3 B1 R3','D3 F9 R7','D1 L9 F7','D7 B9 L7','D9 R9 B7']

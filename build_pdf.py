@@ -1,6 +1,7 @@
 """Generate the Russian A5 edition from the Markdown sections."""
 import os,re,html
 from pathlib import Path
+from book_source import TITLE, PAGES, PDF
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.units import mm
 from reportlab.lib.colors import HexColor as col
@@ -15,8 +16,8 @@ fm.registerFontFamily('D',normal='D',bold='DB')
 W,H=148*mm,210*mm
 L=33; A=W-2*L
 navy='#142d43'; green='#00695e'; sea='#dbf0eb'; gray='#506779'
-c=Canvas('Rubik-Subgroups-A5.pdf',pagesize=(W,H))
-c.setTitle('Кубик Рубика • Спуск по подгруппам')
+c=Canvas(str(PDF),pagesize=(W,H))
+c.setTitle(TITLE)
 c.setAuthor('Rubik-Subgroups')
 def box(x,y,w,h,color):
     c.setFillColor(col(color));c.rect(x,y,w,h,fill=1,stroke=0)
@@ -37,8 +38,9 @@ def para(s,z,style='D',color=navy):
     return Paragraph(s,ParagraphStyle('p',fontName=style,fontSize=z,leading=z*1.35,textColor=col(color)))
 box(0,0,W,H,navy)
 txt(L,546,'МАТЕМАТИЧЕСКИЙ ПРАКТИКУМ     /     3 × 3 × 3',10,'#93ecda')
-txt(L,480,'Кубик Рубика',38,'#ffffff')
-txt(L,445,'Спуск по подгруппам',23,'#ffffff','D')
+name, subtitle = TITLE.split('. ', 1)
+txt(L,480,name.replace(' 3×3×3', ''),38,'#ffffff')
+txt(L,445,subtitle,23,'#ffffff','D')
 c.saveState()
 path=c.beginPath();path.rect(0,180,W,215);c.clipPath(path,stroke=0)
 c.drawImage('img/0.png',0,395-(1860-158)*W/1600,W,1860*W/1600)
@@ -49,11 +51,17 @@ txt(L,40,'Четыре этапа сборки с примерами на Python
 c.showPage()
 frame(2,'Содержание')
 txt(L,508,'Содержание',23)
-for j,(n,title) in enumerate([(3,'Группа, действие и конфигурация'),(6,'Обозначения и подгруппы'),(9,'Начальное перемешивание'),(10,'I. Ориентация рёбер'),(14,'II. Углы и экватор'),(17,'III. Переход к полуоборотам'),(22,'IV. Сборка и проверка'),(24,'Поиск в пространстве классов'),(26,'Практикум на Python'),(28,'Опыты и литература')]):
-    y=468-34*j
-    txt(L,y,title,12,navy,'D');txt(W-L-17,y,str(n).zfill(2),11,green)
+toc = [(i, heading) for i, (_, body) in enumerate(PAGES, 3)
+       for heading in re.findall(r'^## (.+)$', body, re.M)]
+for j, (n, title) in enumerate(toc):
+    y = 468 - min(34, 310 / max(1, len(toc)-1)) * j
+    size = min(12, (A-30) / fm.stringWidth(title, 'D', 1))
+    txt(L, y, title, size, navy, 'D')
+    txt(W-L-17, y, str(n).zfill(2), 11, green)
     box(L,y-10,A,.5,'#c6d9d9');c.linkRect('',str(n),(L,y-9,W-L,y+15),relative=0,thickness=0)
-q=para('Чтобы повторить сборку с кубиком в руках, начни со страницы 9. Последовательности ходов всех четырёх этапов собраны на странице 27.',11)
+example_page = next(n for n, title in toc if title.startswith("2. "))
+moves_page = next(i for i, (_, body) in enumerate(PAGES, 3) if 'G1 (' in body)
+q=para(f'Чтобы повторить сборку с кубиком в руках, начни со страницы {example_page}. Последовательности ходов всех четырёх этапов собраны на странице {moves_page}.',11)
 q.wrap(A,500);q.drawOn(c,L,60);c.showPage()
 def typeset(body,z,draw=False):
     y=H-49
@@ -91,13 +99,13 @@ def typeset(body,z,draw=False):
         h=min(room,A*1860/1600);w=h*1600/1860
         c.drawImage(re.search(r'!\[.*?\]\((.*?)\)',body).group(1),(W-w)/2,y-h,w,h)
     return room
-chunks=re.split(r'<!-- A5 \| (.*?) -->',Path('README.md').read_text(encoding='utf-8'))[1:]
-for i,(title,body) in enumerate(zip(chunks[::2],chunks[1::2]),3):
+for i,(title,body) in enumerate(PAGES,3):
     frame(i,title)
     z=11.2
     while typeset(body,z)<(317 if '![' in body else 0) and z>8.3:z-=.1
     room=typeset(body,z,True)
     print(i,round(z,1),int(room),title)
-    assert room>0
+    if room <= 0 or ('![' in body and room < 317):
+        raise ValueError(f'На странице {i} не хватает места для текста или рисунка')
     c.showPage()
 c.save()
