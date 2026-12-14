@@ -72,7 +72,7 @@ def typeset(body,z,draw=False):
         elif b.startswith('|'):
             rows=[list(map(str.strip,l.strip('|').split('|'))) for l in b.splitlines()]
             del rows[1]
-            ratios={'Номер':[.15,.29,.26,.30],'Группа':[.16,.41,.43],'После хода':[.28,.72],'Этап':[.13,.37,.22,.28],'Запрос':[.2,.8]}[rows[0][0]]
+            ratios={'Грань':[.36,.32,.32],'Группа':[.16,.41,.43],'После хода':[.28,.72],'Этап':[.13,.37,.22,.28],'Запрос':[.2,.8]}[rows[0][0]]
             tab=Table([[para(s,min(z-1,9.3),'D' if k else 'DB',navy if k else '#ffffff') for s in row] for k,row in enumerate(rows)],colWidths=[A*r for r in ratios])
             tab.setStyle(TableStyle([('ROWBACKGROUNDS',(0,1),(-1,-1),[col('#e8f4f1'),col('#f4f7f8')]),('BACKGROUND',(0,0),(-1,0),col(green)),('VALIGN',(0,0),(-1,-1),'MIDDLE'),('LEFTPADDING',(0,0),(-1,-1),4),('RIGHTPADDING',(0,0),(-1,-1),3)]))
             h=tab.wrap(A,H)[1]
