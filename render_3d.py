@@ -13,6 +13,7 @@ colors = dict(zip('URFDLB', ['#fbfcff', '#e33d48', '#10ad7e', '#ffd038', '#ff8a2
 marks = {'U': '#75c9f8', 'D': '#ffd038'}
 nums = {'F': 3, 'B': 6}
 up = {f: N[{'U': 'B', 'D': 'F'}.get(f, 'U')] for f in N}
+face_for = {tuple(n): f for f, n in N.items()}
 ink = '#14283d'
 red = '#c3233f'
 
@@ -42,6 +43,30 @@ edge_at = {tuple(loc(e)): i for i, e in enumerate(E)}
 
 
 quarter_turns = {'': 1, '2': 2, "'": 3}
+
+
+def digit_angles(st):
+    """Reconstruct each glyph's local clockwise angle from the rigid cubie."""
+    angles = {}
+    for (p, n), src in st.items():
+        if src not in nums:
+            continue
+        if p == n:  # Ordinary cube: the centre is a fixed reference.
+            angles[p, n] = 0
+            continue
+        # Two sticker normals determine a proper rotation, including twist.
+        m = next(k for q, k in st if q == p and k != n)
+        a, b = N[src], N[st[p, m]]
+        before = np.array([a, b, np.cross(a, b)])
+        after = np.array([n, m, np.cross(n, m)])
+        top = up[src] @ before.T @ after
+        local_up = up[face_for[n]]
+        right = np.cross(local_up, n)
+        axes = (local_up, right, -local_up, -right)
+        angles[p, n] = 90 * next(i for i, axis in enumerate(axes)
+                                 if np.array_equal(top, axis))
+    return angles
+
 
 def fields(word):
     """Transport stickers and arrows separately, then check against the solver."""
@@ -75,6 +100,13 @@ def check():
     assert all(reference[p] == reference[tuple(-np.array(p))] for p in reference)
     for m in M:
         fields([m])
+        angles = digit_angles(stickers(M[m]))
+        assert len(angles) == 18
+        if m[0] in nums:
+            normal = tuple(N[m[0]])
+            for (p, n), angle in angles.items():
+                expected = 90 * quarter_turns[m[1:]] if n == normal and p != n else 0
+                assert angle == expected
     # Each edge can be reached with both orientations. Check all 18
     # moves on each of the 24 directed edges, independently of the example.
     for move, (_, _, perm, flips) in M.items():
@@ -104,6 +136,7 @@ def draw_arrows(add, arrows, fs, projection, origin):
 
 def render(name, title, word, mode=''):
     state, st, arrows = fields(word)
+    angles = digit_angles(st)
     out = ['<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1860" viewBox="0 0 1600 1860"><rect width="1600" height="1860" fill="#eef3f6"/>']
     add = out.append
 
@@ -135,9 +168,12 @@ def render(name, title, word, mode=''):
                         fill = marks.get(v, '#ffffff') if col else colors[v]
                         add(f'<g transform="translate({100*i} {100*j})"><rect x="-47" y="-47" width="94" height="94" rx="9" fill="{fill}"/>')
                         if col and v in nums:
+                            angle = angles[tuple(p), tuple(n)]
+                            add(f'<g transform="rotate({angle})">')
                             text(0, 19, nums[v], 53)
                             if v == 'B':
                                 add(f'<rect x="-16" y="25" width="32" height="4" fill="{ink}"/>')
+                            add('</g>')
                         # Keep the seam and the face markings unobstructed.
                         if not col:
                             if mode == 'bad' and abs(p).sum() == 2 and state[3][edge_at[tuple(p)]]:
