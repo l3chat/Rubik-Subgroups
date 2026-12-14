@@ -8,6 +8,12 @@ if __name__=='__main__':
     assert parse(rows)==run(I,example)
     results=list(solve(example))
     assert [len(p) for p,s in results]==[6,8,9,10]
+    # Check the transition to phase two against the diagram and printed mask.
+    _, twists, edges, flips = results[0][1]
+    assert not any(flips)
+    assert twists == (0, 1, 1, 0, 1, 1, 2, 0)
+    assert [pos for pos, piece in zip(E, edges) if piece >= 8] == ['UR', 'DB', 'FL', 'BL']
+    assert [int(piece >= 8) for piece in edges] == [1,0,0,0, 0,0,0,1, 0,1,1,0]
     assert results[-1][1]==I
     turns=[itemgetter(*M[m][0],*(i+8 for i in M[m][2])) for m in moves(3)]
     start=bytes(range(20))
