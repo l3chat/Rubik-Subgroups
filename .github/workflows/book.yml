@@ -1,0 +1,57 @@
+name: Book PDF and EPUB
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - book.md
+      - img/**
+      - book_source.py
+      - build_pdf.py
+      - build_book.py
+      - epub.css
+      - requirements-build.txt
+      - .github/workflows/book.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: book-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-dejavu-core poppler-utils pandoc python3-venv
+          pandoc --version
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install -r requirements-build.txt
+
+      - name: Verify the example and build both editions
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" -u verify.py
+          "$RUNNER_TEMP/venv/bin/python" -u build_book.py
+          pdfinfo Rubik-Subgroups-A5.pdf
+
+      - name: Commit only the two books
+        run: |
+          git add -- Rubik-Subgroups-A5.pdf Rubik-Subgroups.epub
+          if git diff --cached --quiet; then
+            echo "Both editions are current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild PDF and EPUB from ${GITHUB_SHA:0:7}"
+          git push origin HEAD:main

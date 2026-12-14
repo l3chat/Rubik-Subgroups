@@ -24,4 +24,4 @@ python3 solver.py
 
 Текст обеих версий находится в [book.md](book.md), девять иллюстраций — в [img](img/). Для чтения Markdown без интернета сохрани их рядом. В EPUB и PDF все рисунки уже включены.
 
-[Сборка и проверка](BUILD.md) · [Соглашения проекта](CONTEXT.md)
+[Автоматическая сборка PDF и EPUB](https://github.com/l3chat/Rubik-Subgroups/actions/workflows/book.yml) · [Сборка и проверка](BUILD.md) · [Соглашения проекта](CONTEXT.md)
